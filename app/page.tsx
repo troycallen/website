@@ -52,7 +52,7 @@ export default function Home() {
         </p>
 
         <footer className="mono-footer">
-          Troy Allen 2026 | Last updated: 2026-02
+          Troy Allen 2026 | Last updated: 2026-12
         </footer>
       </div>
     </main>
