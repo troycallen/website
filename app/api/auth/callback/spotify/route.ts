@@ -4,6 +4,14 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
   const error = searchParams.get('error')
+  const state = searchParams.get('state')
+
+  // Only allow in development, or in production when a matching SPOTIFY_AUTH_SECRET is provided
+  const authSecret = process.env.SPOTIFY_AUTH_SECRET
+  const isDev = process.env.NODE_ENV === 'development'
+  if (!isDev && (!authSecret || state !== authSecret)) {
+    return NextResponse.json({ error: 'Not authorized' }, { status: 403 })
+  }
 
   if (error) {
     return NextResponse.json({ error: `Spotify auth error: ${error}` }, { status: 400 })
@@ -13,11 +21,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'No authorization code received' }, { status: 400 })
   }
 
-  const client_id = process.env.SPOTIFY_CLIENT_ID
-  const client_secret = process.env.SPOTIFY_CLIENT_SECRET
-  const redirect_uri = `${process.env.NEXT_PUBLIC_BASE_URL || request.nextUrl.origin}/api/auth/callback/spotify`
+  const clientId = process.env.SPOTIFY_CLIENT_ID
+  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET
+  const redirectUri = `${request.nextUrl.origin}/api/auth/callback/spotify`
 
-  if (!client_id || !client_secret) {
+  if (!clientId || !clientSecret) {
     return NextResponse.json({ error: 'Missing Spotify credentials' }, { status: 500 })
   }
 
@@ -26,41 +34,46 @@ export async function GET(request: NextRequest) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        Authorization: `Basic ${Buffer.from(`${client_id}:${client_secret}`).toString('base64')}`,
+        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
       },
       body: new URLSearchParams({
         grant_type: 'authorization_code',
-        code: code,
-        redirect_uri: redirect_uri,
+        code,
+        redirect_uri: redirectUri,
       }),
+      cache: 'no-store',
     })
 
     const data = await response.json()
 
-    if (data.error) {
-      return NextResponse.json({ error: data.error }, { status: 400 })
+    if (!response.ok || data.error) {
+      return NextResponse.json({ error: data.error || 'Token exchange failed' }, { status: 400 })
     }
 
-    // Store the refresh token in the database
+    // Store the refresh token in Redis and clear any stale access token
+    let storedInRedis = false
+    let redisError: string | undefined
     try {
       const { Redis } = await import('@upstash/redis')
       const redis = Redis.fromEnv()
       await redis.set('spotify_refresh_token', data.refresh_token)
-      console.log('✅ Stored refresh token in Redis database')
-    } catch (error) {
-      console.log('⚠️  Could not store in database:', error.message)
+      await redis.del('spotify_access_token')
+      storedInRedis = true
+    } catch (err) {
+      redisError = err instanceof Error ? err.message : String(err)
+      console.error('Could not store refresh token in Redis:', redisError)
     }
 
-    // Return the tokens
     return NextResponse.json({
-      message: 'Success! Refresh token stored automatically. You can also copy it to .env.local as backup:',
+      message: storedInRedis
+        ? 'Success! Refresh token stored in Redis. Copy it to SPOTIFY_REFRESH_TOKEN as backup:'
+        : 'Token received, but failed to store in Redis. Copy it to SPOTIFY_REFRESH_TOKEN manually:',
+      storedInRedis,
+      ...(redisError ? { redisError } : {}),
       refresh_token: data.refresh_token,
-      access_token: data.access_token,
       expires_in: data.expires_in,
-      note: 'The refresh token has been automatically stored in the database.'
     })
-
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to exchange code for token' }, { status: 500 })
   }
 }

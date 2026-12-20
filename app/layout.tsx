@@ -1,21 +1,13 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/lib/theme-context"
 import { ThemeToggle } from "@/components/theme-toggle"
 import Script from "next/script"
 
-const inter = Inter({ 
-  subsets: ["latin"], 
-  variable: "--font-inter",
-  weight: ["400", "500", "600", "700"]
-})
-
 export const metadata: Metadata = {
   title: "Troy Allen",
   description: "Portfolio of Troy Allen",
-  generator: 'v0.dev',
   icons: {
     icon: '/favicon.svg',
     shortcut: '/favicon.svg',
@@ -26,19 +18,24 @@ export const metadata: Metadata = {
   },
 }
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.className=t;}catch(e){}})();`
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="bg-background text-foreground antialiased">
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-3WDQST1X7T"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

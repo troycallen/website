@@ -1,5 +1,3 @@
-"use client"
-
 import Image from "next/image"
 import SpotifyNowPlaying from "@/components/spotify-now-playing"
 
@@ -13,7 +11,14 @@ export default function Home() {
         <div className="mono-hero">
           <div className="mono-photo-box">
             <div className="relative w-32 h-32 overflow-hidden grayscale">
-              <Image src="/surf.jpg" alt="Troy Allen" fill className="object-cover" />
+              <Image
+                src="/surf.webp"
+                alt="Troy Allen"
+                width={128}
+                height={128}
+                priority
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
           <div className="mono-personal">
@@ -37,7 +42,7 @@ export default function Home() {
           I come from a research-heavy background and recently finished my Master&apos;s at Georgia Tech, where I was fortunate enough to conduct research in NLP and ML across a few labs. Most of my engineering experience has been in applied AI/ML, but I&apos;ve also dabbled in cybersecurity and infrastructure development.
         </p>
         <p className="mono-prose">
-          I&apos;m broadly interested in AI, machine learning, scalability, and working closely to theory. Outside of work, I enjoy surfing, soccer, reading, and competitive games.
+          I&apos;m broadly interested in AI, AI safety, machine learning, scalability, and working closely to theory. Outside of work, I enjoy surfing, soccer, reading, and photography.
         </p>
 
 

@@ -6,6 +6,7 @@ type Theme = 'light' | 'dark'
 
 interface ThemeContextType {
   theme: Theme
+  mounted: boolean
   toggleTheme: () => void
 }
 
@@ -16,43 +17,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') as Theme | null
-    if (savedTheme) {
-      setTheme(savedTheme)
-    } else {
-      // Default to dark mode instead of following system preference
-      setTheme('dark')
-    }
+    const saved = localStorage.getItem('theme')
+    const initial: Theme = saved === 'light' || saved === 'dark' ? saved : 'dark'
+    setTheme(initial)
+    document.documentElement.setAttribute('data-theme', initial)
+    document.documentElement.className = initial
     setMounted(true)
   }, [])
 
   useEffect(() => {
-    if (mounted) {
-      localStorage.setItem('theme', theme)
-      document.documentElement.setAttribute('data-theme', theme)
-      document.documentElement.className = theme
-      
-      // Remove any inline styles to let CSS variables take over
-      document.body.style.backgroundColor = ''
-      document.body.style.color = ''
-    }
+    if (!mounted) return
+    localStorage.setItem('theme', theme)
+    document.documentElement.setAttribute('data-theme', theme)
+    document.documentElement.className = theme
   }, [theme, mounted])
 
   const toggleTheme = () => {
-    console.log('Toggling theme from:', theme)
-    setTheme(prev => {
-      const newTheme = prev === 'light' ? 'dark' : 'light'
-      console.log('New theme:', newTheme)
-      return newTheme
-    })
-  }
-
-  if (!mounted) {
-    return <div>{children}</div>
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, mounted, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   )
