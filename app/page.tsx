@@ -36,13 +36,13 @@ export default function Home() {
 
         <h2 className="mono-section-title" id="about">ABOUT ME</h2>
         <p className="mono-prose">
-          Hi! I&apos;m Troy, a software engineer at Google working on ML systems for YouTube.
+          Hi! I&apos;m Troy, a software engineer at Google working on ML recommendations for YouTube.
         </p>
         <p className="mono-prose">
-          I come from a research-heavy background and recently finished my Master&apos;s at Georgia Tech, where I was fortunate enough to conduct research in NLP and ML across a few labs. Most of my engineering experience has been in applied AI/ML, but I&apos;ve also dabbled in cybersecurity and infrastructure development.
+          I come from a research-heavy background and finished my Master&apos;s at Georgia Tech, where I was fortunate enough to work on LLM inference and applied ML across a couple of labs. Most of my engineering experience has been in applied AI and ML systems, with a bit of infrastructure and security mixed in.
         </p>
         <p className="mono-prose">
-          I&apos;m broadly interested in AI, AI safety, machine learning, scalability, and working closely to theory. Outside of work, I enjoy surfing, soccer, reading, and photography.
+          I&apos;m broadly interested in AI, safety, machine learning, scalability, and working closely to theory. Outside of work, I enjoy surfing, soccer, reading, and photography.
         </p>
 
 
