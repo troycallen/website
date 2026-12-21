@@ -1,7 +1,12 @@
 import Image from "next/image"
+import Link from "next/link"
 import SpotifyNowPlaying from "@/components/spotify-now-playing"
+import { getAllPosts } from "@/lib/blog"
 
 export default function Home() {
+  const isDev = process.env.NODE_ENV === "development"
+  const posts = getAllPosts(isDev)
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mono-doc">
@@ -47,9 +52,21 @@ export default function Home() {
 
 
         <h2 className="mono-section-title" id="blog">BLOG / MISC</h2>
-        <p className="mono-prose mono-muted">
-          I will surely fill this out some time in the next decade
-        </p>
+        {posts.length === 0 ? (
+          <p className="mono-prose mono-muted">
+            I will surely fill this out some time in the next decade
+          </p>
+        ) : (
+          <ul className="mono-list">
+            {posts.map((post) => (
+              <li key={post.slug}>
+                {post.date && <span className="mono-muted mr-3">{post.date}</span>}
+                <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                {post.draft && <span className="mono-muted ml-2 text-xs">[draft]</span>}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <footer className="mono-footer">
           Troy Allen 2026 | Last updated: 2026-12

@@ -245,3 +245,91 @@ svg {
 
 svg path { fill: inherit; }
 svg g { fill: inherit; }
+
+/* Blog markdown prose */
+.mono-markdown h1,
+.mono-markdown h2,
+.mono-markdown h3 {
+  font-weight: 700;
+  color: hsl(var(--foreground));
+  margin: 1.75rem 0 0.6rem;
+  line-height: 1.35;
+}
+
+.mono-markdown h1 {
+  font-size: 1.2rem;
+}
+
+.mono-markdown h2 {
+  font-size: 1.05rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid hsl(var(--mono-border));
+}
+
+.mono-markdown h3 {
+  font-size: 0.95rem;
+}
+
+.mono-markdown p {
+  margin: 0 0 1rem;
+  color: hsl(var(--foreground));
+}
+
+.mono-markdown ul,
+.mono-markdown ol {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.mono-markdown ul {
+  list-style: disc;
+}
+
+.mono-markdown ol {
+  list-style: decimal;
+}
+
+.mono-markdown li {
+  margin: 0.25rem 0;
+}
+
+.mono-markdown blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 2px solid hsl(var(--mono-border));
+  color: hsl(var(--muted-foreground));
+}
+
+.mono-markdown code {
+  background: hsl(var(--muted));
+  padding: 0.12rem 0.35rem;
+  font-size: 0.88em;
+}
+
+.mono-markdown pre {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--mono-border));
+  padding: 0.85rem 1rem;
+  margin: 1rem 0;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.mono-markdown pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.mono-markdown hr {
+  border: 0;
+  border-top: 1px solid hsl(var(--mono-border));
+  margin: 1.75rem 0;
+}
+
+.mono-markdown img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid hsl(var(--mono-border));
+  margin: 1rem 0;
+}
